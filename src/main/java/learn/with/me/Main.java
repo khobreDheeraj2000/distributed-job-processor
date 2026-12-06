@@ -1,17 +1,51 @@
 package learn.with.me;
 
-//TIP To <b>Run</b> code, press <shortcut actionId="Run"/> or
-// click the <icon src="AllIcons.Actions.Execute"/> icon in the gutter.
-public class Main {
-    public static void main(String[] args) {
-        //TIP Press <shortcut actionId="ShowIntentionActions"/> with your caret at the highlighted text
-        // to see how IntelliJ IDEA suggests fixing it.
-        System.out.printf("Hello and welcome!");
+import learn.with.me.model.Job;
+import learn.with.me.service.JobManager;
 
-        for (int i = 1; i <= 5; i++) {
-            //TIP Press <shortcut actionId="Debug"/> to start debugging your code. We have set one <icon src="AllIcons.Debugger.Db_set_breakpoint"/> breakpoint
-            // for you, but you can always add more by pressing <shortcut actionId="ToggleLineBreakpoint"/>.
-            System.out.println("i = " + i);
+import java.util.List;
+import java.util.Optional;
+import java.util.UUID;
+
+public class Main {
+
+    public static void main(String[] args) {
+        Job job1 = new Job("python");
+        Job job2 = new Job("java");
+        Job job3 = new Job("react");
+
+        JobManager jobManager = new JobManager();
+
+        List<Job> jobsToSubmit = List.of(job1, job2, job3, job1);
+
+        System.out.println("Initially created jobs: " + jobsToSubmit);
+
+        for (Job job : jobsToSubmit) {
+            boolean submitted = jobManager.submitJob(job);
+            System.out.println(
+                    "Job ID: " + job.getId()
+                            + " | Submitted: " + submitted
+                            + " | Status: " + job.getStatus()
+            );
         }
+
+        Optional<Job> foundJob = jobManager.getJob(job1.getId());
+        System.out.println("Retrieved job: " + foundJob.orElse(null));
+
+        UUID unknownId = UUID.randomUUID();
+        Optional<Job> unknownJob = jobManager.getJob(unknownId);
+        System.out.println("Unknown job found: " + unknownJob.isPresent());
+
+        System.out.println("All registered jobs: " + jobManager.getAllJobs());
+
+        // Two different Job objects with the same ID.
+        UUID duplicateId = UUID.randomUUID();
+        Job duplicateA = new Job(duplicateId, "duplicate-A");
+        Job duplicateB = new Job(duplicateId, "duplicate-B");
+
+        System.out.println("First object submitted: " + jobManager.submitJob(duplicateA));
+        System.out.println("Second object submitted: " + jobManager.submitJob(duplicateB));
+        System.out.println("Stored object for duplicate ID: "
+                + jobManager.getJob(duplicateId).orElse(null));
     }
 }
