@@ -47,18 +47,19 @@ public class Main {
         System.out.println("First object submitted: " + jobManager.submitJob(duplicateA));
         System.out.println("Second object submitted: " + jobManager.submitJob(duplicateB));
 
-
-        for (Job job : jobsToSubmit) {
-            System.out.println(
-                    "Completed Jobs Job ID: " + job.getId()
-                            + " | Status: " + job.getStatus()
-            );
-        }
-
         System.out.println("Stored object for duplicate ID: "
                 + jobManager.getJob(duplicateId).orElse(null));
 
-        JobProcessor jobProcessor = new JobProcessor(jobManager);
-        jobProcessor.run();
+        JobProcessor jobProcessor = new JobProcessor();
+
+        for(Job job: jobsToSubmit){
+            jobProcessor.submitJob(job);
+        }
+        try {
+            Thread.sleep(5000);
+        } catch (InterruptedException e) {
+            throw new RuntimeException(e);
+        }
+        System.out.println("Processed jobs"+ jobsToSubmit);
     }
 }
