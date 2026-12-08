@@ -11,8 +11,6 @@ public class JobManager {
     // This version is intentionally single-threaded.
     private final Map<UUID, Job> jobs = new HashMap<>();
 
-    ExecutorService executor = Executors.newFixedThreadPool(3);
-
     public boolean submitJob(Job job) {
         if (job == null) {
             throw new IllegalArgumentException("Job cannot be null");
