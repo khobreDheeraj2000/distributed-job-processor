@@ -2,6 +2,7 @@ package learn.with.me;
 
 import learn.with.me.model.Job;
 import learn.with.me.service.JobManager;
+import learn.with.me.service.JobProcessor;
 
 import java.util.List;
 import java.util.Optional;
@@ -45,7 +46,19 @@ public class Main {
 
         System.out.println("First object submitted: " + jobManager.submitJob(duplicateA));
         System.out.println("Second object submitted: " + jobManager.submitJob(duplicateB));
+
+
+        for (Job job : jobsToSubmit) {
+            System.out.println(
+                    "Completed Jobs Job ID: " + job.getId()
+                            + " | Status: " + job.getStatus()
+            );
+        }
+
         System.out.println("Stored object for duplicate ID: "
                 + jobManager.getJob(duplicateId).orElse(null));
+
+        JobProcessor jobProcessor = new JobProcessor(jobManager);
+        jobProcessor.run();
     }
 }

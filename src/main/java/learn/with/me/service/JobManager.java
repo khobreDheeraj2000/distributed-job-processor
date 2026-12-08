@@ -1,18 +1,18 @@
 package learn.with.me.service;
 
 import learn.with.me.model.Job;
+import learn.with.me.model.JobStatus;
 
-import java.util.ArrayList;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
-import java.util.Optional;
-import java.util.UUID;
+import java.util.*;
+import java.util.concurrent.*;
 
 public class JobManager {
 
     // This version is intentionally single-threaded.
     private final Map<UUID, Job> jobs = new HashMap<>();
+
+    ExecutorService executor = Executors.newFixedThreadPool(3);
+    public final BlockingQueue<Job> jobQueue = new ArrayBlockingQueue<>(300);
 
     public boolean submitJob(Job job) {
         if (job == null) {
@@ -25,6 +25,7 @@ public class JobManager {
         }
 
         jobs.put(job.getId(), job);
+        jobQueue.add(job);
         return true;
     }
 
@@ -40,5 +41,27 @@ public class JobManager {
         // Returns a separate, unmodifiable list.
         // The Job objects themselves are still the same mutable objects.
         return List.copyOf(new ArrayList<>(jobs.values()));
+    }
+
+    private void processJob(Job job){
+        job.setStatus(JobStatus.RUNNING);
+        System.out.println("executed on thread" + " Thread.currentThread().getName()");
+        try {
+            Thread.sleep(2000);
+            job.setStatus(JobStatus.COMPLETED);
+        } catch (InterruptedException e) {
+            job.setStatus(JobStatus.COMPLETED);
+            throw new RuntimeException(e);
+        }
+    }
+
+    private void processJobs(){
+        executor.submit(()->{
+            try {
+                processJob(jobQueue.take());
+            } catch (InterruptedException e) {
+                throw new RuntimeException(e);
+            }
+        });
     }
 }
