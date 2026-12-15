@@ -12,9 +12,6 @@ public class JobProcessor {
     ExecutorService executor = Executors.newFixedThreadPool(3);
 
     private void processJob(Job job){
-        if(job == null) throw new IllegalStateException("Job can not be null");
-
-        if(job.getName().equals("python")) throw new RuntimeException("Something went wrong");
         job.setStatus(JobStatus.RUNNING);
         System.out.println("Job Id " + job.getId() + " processed on thread " +  Thread.currentThread().getName());
         try {
@@ -27,6 +24,7 @@ public class JobProcessor {
     }
 
     public Future<?> submitJob(Job job) {
-       return executor.submit(()->processJob(job));
+        if(job == null) throw new IllegalStateException("Job can not be null");
+        return executor.submit(()->processJob(job));
     }
 }

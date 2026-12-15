@@ -61,24 +61,22 @@ public class Main {
             Future<?> future = jobProcessor.submitJob(job);
             completedJobs.add(future);
         }
-        try {
-            Thread.sleep(5000);
-        } catch (InterruptedException e) {
-            throw new RuntimeException(e);
-        }
 
         for(Future<?> future : completedJobs){
             process(future);
         }
 
-        jobManager.submitJob(job4);
+
+            Future<?> future = jobProcessor.submitJob(job4);
+            process(future);
     }
 
     static void process(Future<?> future){
         try {
-            if(future.isDone()) future.get();
+            future.get();
         } catch (InterruptedException e) {
             System.out.println("Error class: " + e.getClass() + " Message :" + e.getMessage());
+            Thread.currentThread().interrupt();
         } catch (ExecutionException e) {
             Throwable cause = e.getCause();
             System.out.println("Error class: " + cause.getClass() + " Message :" + cause.getMessage());
