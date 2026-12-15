@@ -4,9 +4,12 @@ import learn.with.me.model.Job;
 import learn.with.me.service.JobManager;
 import learn.with.me.service.JobProcessor;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
+import java.util.concurrent.ExecutionException;
+import java.util.concurrent.Future;
 
 public class Main {
 
@@ -14,6 +17,7 @@ public class Main {
         Job job1 = new Job("python");
         Job job2 = new Job("java");
         Job job3 = new Job("react");
+        Job job4 = null;
 
         JobManager jobManager = new JobManager();
 
@@ -52,14 +56,32 @@ public class Main {
 
         JobProcessor jobProcessor = new JobProcessor();
 
+        List<Future<?>> completedJobs = new ArrayList<>();
         for(Job job: jobsToSubmit){
-            jobProcessor.submitJob(job);
+            Future<?> future = jobProcessor.submitJob(job);
+            completedJobs.add(future);
         }
         try {
             Thread.sleep(5000);
         } catch (InterruptedException e) {
             throw new RuntimeException(e);
         }
-        System.out.println("Processed jobs"+ jobsToSubmit);
+
+        for(Future<?> future : completedJobs){
+            process(future);
+        }
+
+        jobManager.submitJob(job4);
+    }
+
+    static void process(Future<?> future){
+        try {
+            if(future.isDone()) future.get();
+        } catch (InterruptedException e) {
+            System.out.println("Error class: " + e.getClass() + " Message :" + e.getMessage());
+        } catch (ExecutionException e) {
+            Throwable cause = e.getCause();
+            System.out.println("Error class: " + cause.getClass() + " Message :" + cause.getMessage());
+        }
     }
 }

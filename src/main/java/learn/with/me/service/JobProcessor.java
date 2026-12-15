@@ -5,12 +5,16 @@ import learn.with.me.model.JobStatus;
 
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
+import java.util.concurrent.Future;
 
 public class JobProcessor {
 
     ExecutorService executor = Executors.newFixedThreadPool(3);
 
     private void processJob(Job job){
+        if(job == null) throw new IllegalStateException("Job can not be null");
+
+        if(job.getName().equals("python")) throw new RuntimeException("Something went wrong");
         job.setStatus(JobStatus.RUNNING);
         System.out.println("Job Id " + job.getId() + " processed on thread " +  Thread.currentThread().getName());
         try {
@@ -22,7 +26,7 @@ public class JobProcessor {
         }
     }
 
-    public void submitJob(Job job) {
-        executor.submit(()->processJob(job));
+    public Future<?> submitJob(Job job) {
+       return executor.submit(()->processJob(job));
     }
 }
