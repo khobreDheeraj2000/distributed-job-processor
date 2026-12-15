@@ -63,12 +63,16 @@ public class Main {
         }
 
         for(Future<?> future : completedJobs){
-            process(future);
+            if(!Thread.currentThread().isInterrupted()) {
+                process(future);
+            }else {
+                System.out.println("Stopping execution");
+            }
         }
 
 
-            Future<?> future = jobProcessor.submitJob(job4);
-            process(future);
+        Future<?> future = jobProcessor.submitJob(job4);
+        process(future);
     }
 
     static void process(Future<?> future){
