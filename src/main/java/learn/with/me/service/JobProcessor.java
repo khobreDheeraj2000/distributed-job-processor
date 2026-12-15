@@ -11,20 +11,26 @@ public class JobProcessor {
 
     private final ExecutorService executor = Executors.newFixedThreadPool(3);
 
-    private void processJob(Job job){
+    private String processJob(Job job){
         if(job.getName().equals("python")) throw new RuntimeException("Something went wrong");
         job.setStatus(JobStatus.RUNNING);
         System.out.println("Job Id " + job.getId() + " processed on thread " +  Thread.currentThread().getName());
         try {
             Thread.sleep(2000);
+            if(job.getName().equals("java")){
+                job.setStatus(JobStatus.FAILED);
+                return "Failed";
+            }
+
             job.setStatus(JobStatus.COMPLETED);
+            return "Success";
         } catch (InterruptedException e) {
             job.setStatus(JobStatus.FAILED);
             throw new RuntimeException(e);
         }
     }
 
-    public Future<?> submitJob(Job job) {
+    public Future<String> submitJob(Job job) {
         if(job == null) throw new IllegalArgumentException("Job can not be null");
         return executor.submit(()->processJob(job));
     }

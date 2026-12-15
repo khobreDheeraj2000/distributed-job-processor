@@ -56,28 +56,28 @@ public class Main {
 
         JobProcessor jobProcessor = new JobProcessor();
 
-        List<Future<?>> completedJobs = new ArrayList<>();
+        List<Future<String>> completedJobs = new ArrayList<>();
         for(Job job: jobsToSubmit){
-            Future<?> future = jobProcessor.submitJob(job);
+            Future<String> future = jobProcessor.submitJob(job);
             completedJobs.add(future);
         }
 
-        for(Future<?> future : completedJobs){
+        for(Future<String> future : completedJobs){
             if(!Thread.currentThread().isInterrupted()) {
                 process(future);
-            }else {
-                System.out.println("Stopping execution");
+                break;
             }
         }
 
 
-        Future<?> future = jobProcessor.submitJob(job4);
+        Future<String> future = jobProcessor.submitJob(job4);
         process(future);
     }
 
-    static void process(Future<?> future){
+    static void process(Future<String> future){
         try {
-            future.get();
+            String status = future.get();
+            System.out.println("Job status: " + status);
         } catch (InterruptedException e) {
             System.out.println("Error class: " + e.getClass() + " Message :" + e.getMessage());
             Thread.currentThread().interrupt();
