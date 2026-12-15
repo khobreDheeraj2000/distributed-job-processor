@@ -56,17 +56,17 @@ public class Main {
 
         JobProcessor jobProcessor = new JobProcessor();
 
-        List<Future<String>> completedJobs = new ArrayList<>();
+        List<Future<String>> submittedJobs = new ArrayList<>();
         for(Job job: jobsToSubmit){
             Future<String> future = jobProcessor.submitJob(job);
-            completedJobs.add(future);
+            submittedJobs.add(future);
         }
 
-        for(Future<String> future : completedJobs){
-            if(!Thread.currentThread().isInterrupted()) {
-                process(future);
+        for(Future<String> future : submittedJobs){
+            if (Thread.currentThread().isInterrupted()) {
                 break;
             }
+            process(future);
         }
 
 

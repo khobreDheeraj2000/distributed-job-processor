@@ -12,20 +12,24 @@ public class JobProcessor {
     private final ExecutorService executor = Executors.newFixedThreadPool(3);
 
     private String processJob(Job job){
-        if(job.getName().equals("python")) throw new RuntimeException("Something went wrong");
+        if(job.getName().equals("python")) {
+            job.setStatus(JobStatus.FAILED);
+            throw new RuntimeException("Something went wrong");
+        }
         job.setStatus(JobStatus.RUNNING);
         System.out.println("Job Id " + job.getId() + " processed on thread " +  Thread.currentThread().getName());
         try {
             Thread.sleep(2000);
             if(job.getName().equals("java")){
                 job.setStatus(JobStatus.FAILED);
-                return "Failed";
+                return "Job " + job.getId() + " Failed.";
             }
 
             job.setStatus(JobStatus.COMPLETED);
-            return "Success";
+            return "Job " + job.getId() + " completed successfully.";
         } catch (InterruptedException e) {
             job.setStatus(JobStatus.FAILED);
+            Thread.currentThread().interrupt();
             throw new RuntimeException(e);
         }
     }
