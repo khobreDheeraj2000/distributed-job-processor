@@ -72,6 +72,8 @@ public class Main {
 
         Future<String> future = jobProcessor.submitJob(job4);
         process(future);
+
+        jobProcessor.stopProcess();
     }
 
     static void process(Future<String> future){

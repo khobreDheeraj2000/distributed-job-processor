@@ -6,6 +6,7 @@ import learn.with.me.model.JobStatus;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.Future;
+import java.util.concurrent.TimeUnit;
 
 public class JobProcessor {
 
@@ -37,5 +38,19 @@ public class JobProcessor {
     public Future<String> submitJob(Job job) {
         if(job == null) throw new IllegalArgumentException("Job can not be null");
         return executor.submit(()->processJob(job));
+    }
+
+    public void stopProcess(){
+        executor.shutdown();
+        boolean terminated = false;
+        try {
+            terminated = executor.awaitTermination(5, TimeUnit.SECONDS);
+        } catch (InterruptedException e) {
+            executor.shutdownNow();
+            Thread.currentThread().interrupt();
+        }
+        if(!terminated){
+            executor.shutdownNow();
+        }
     }
 }
